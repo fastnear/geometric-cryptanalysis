@@ -1,0 +1,50 @@
+name: release
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            archive: zip
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: zip
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      # Builds all binary crates in the workspace and uploads to GitHub Release
+      # Binaries: hamming_hypercube_navigator, gsa_probe, nonce_viz, p256_hamming_fault_eval
+      - uses: taiki-e/upload-rust-binary-action@v1
+        with:
+          bin: hamming_hypercube_navigator,gsa_probe,nonce_viz,p256_hamming_fault_eval
+          target: ${{ matrix.target }}
+          archive: ${{ matrix.archive }}
+          checksum: sha256
+          include: LICENSE,README.md
+          token: ${{ secrets.GITHUB_TOKEN }}

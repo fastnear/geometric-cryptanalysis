@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Geometric Cryptanalysis Framework"
+abstract: "A production-ready ECDSA vulnerability detection framework that identifies cryptographic implementation flaws through geometric signal analysis of public signature data. Successfully detects known vulnerabilities (PS3 nonce reuse, Android CVE-2013-4254) while maintaining zero false positives on secure implementations."
+authors:
+  - family-names: "Purvis"
+    given-names: "Mike"
+    email: "security@mikepurvis.com"
+repository-code: "https://github.com/mikepurvis/geometric-cryptanalysis"
+url: "https://github.com/mikepurvis/geometric-cryptanalysis"
+license: Apache-2.0
+version: 1.0.0
+date-released: 2025-11-01
+keywords:
+  - ECDSA
+  - cryptography
+  - signature-analysis
+  - vulnerability-detection
+  - secp256k1
+  - nonce-reuse
+  - geometric-analysis
+  - security-research
+  - cryptanalysis
+references:
+  - type: article
+    authors:
+      - family-names: "Nguyen"
+        given-names: "Phong Q."
+      - family-names: "Shparlinski"
+        given-names: "Igor E."
+    title: "The Insecurity of the Digital Signature Algorithm with Partially Known Nonces"
+    journal: "Journal of Cryptology"
+    volume: 15
+    year: 2002
+    start: 151
+    end: 176
+  - type: conference-paper
+    authors:
+      - family-names: "Howgrave-Graham"
+        given-names: "Nick"
+      - family-names: "Smart"
+        given-names: "Nigel P."
+    title: "Lattice Attacks on Digital Signature Schemes"
+    journal: "Designs, Codes and Cryptography"
+    volume: 23
+    year: 2001
+    start: 283
+    end: 290

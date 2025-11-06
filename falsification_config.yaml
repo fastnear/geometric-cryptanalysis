@@ -1,0 +1,260 @@
+# Self-Falsifying Geometric Cryptanalysis Framework Configuration
+# =================================================================
+
+framework:
+  name: "Self-Falsifying Geometric Cryptanalysis"
+  version: "1.0.0"
+  mode: "iterative"  # or "single_shot"
+  max_iterations: 10
+  convergence_threshold: 0.05
+  verbose: true
+
+# Test Generation Configuration
+test_generation:
+  # Which test categories to run
+  categories:
+    - same_nonce_different_keys
+    - pure_random_baseline
+    - known_vulnerable
+    - cross_curve
+    - injected_clustering
+
+  # Number of independent test runs per category
+  iterations_per_test: 50
+
+  # Sample sizes to test (for sensitivity analysis)
+  sample_sizes: [50, 100, 500, 1000]
+
+  # Statistical confidence level
+  confidence_level: 0.95
+
+  # Multiple comparison correction method
+  multiple_comparison_correction: "bonferroni"  # or "fdr", "none"
+
+  # Parallel execution
+  parallel: true
+  max_workers: 4
+
+# Analysis Techniques Configuration
+analysis_techniques:
+  # Currently enabled techniques
+  enabled:
+    - basic_correlation
+    - hyperspace_mapping
+    - orbital_dynamics
+    - geometric_invariants
+    - clustering_detection
+
+  # Disabled techniques (high false positive rates or low power)
+  disabled:
+    - curl_analysis  # Needs more validation
+    - pattern_synthesis  # May amplify noise
+
+  # Technique-specific hyperparameters
+  hyperparameters:
+    dimensions: 8
+    signature_sequence_length: 50
+    pca_components: 3
+    clustering_eps: 0.05
+    clustering_min_samples: 10
+    correlation_threshold: 0.7
+
+# Statistical Thresholds for Falsification
+statistical_thresholds:
+  # Significance level (Type I error rate)
+  alpha: 0.05
+
+  # Desired statistical power (1 - Type II error rate)
+  power: 0.80
+
+  # Minimum effect size (Cohen's d)
+  effect_size_min: 0.5
+
+  # Maximum acceptable false positive rate
+  false_positive_rate_max: 0.05
+
+  # Maximum acceptable false negative rate
+  false_negative_rate_max: 0.20
+
+  # Minimum true positive rate (sensitivity)
+  true_positive_rate_min: 0.90
+
+  # Minimum true negative rate (specificity)
+  true_negative_rate_min: 0.95
+
+# Visualization Configuration
+visualization:
+  enabled: true
+
+  # Output formats
+  formats:
+    - "png"
+    - "html"  # Interactive Plotly visualizations
+
+  dpi: 300
+
+  # 3D projection settings
+  projections_3d:
+    method: "pca"  # or "tsne", "umap", "mds"
+    components: 3
+    interactive: true
+    show_explained_variance: true
+    color_by: "test_category"  # or "vulnerability", "curve"
+
+  # Dashboard layout
+  dashboard:
+    layout: "6x4_grid"
+    include_animations: true
+    show_statistical_overlays: true
+
+  # Trajectory visualization
+  trajectories:
+    show_orbital_paths: true
+    show_angular_velocity: true
+    show_curl_field: false
+    animation_fps: 10
+
+# Output Configuration
+output:
+  directory: "./falsification_results"
+
+  # Save intermediate test results
+  save_intermediate: true
+
+  # Generate comprehensive HTML report
+  generate_report: true
+  report_format: "html"  # or "pdf", "markdown"
+
+  # Save raw data for further analysis
+  save_raw_data: true
+  raw_data_format: "json"  # or "csv", "pickle"
+
+  # Clean up temporary test scripts after completion
+  cleanup_temp_scripts: true
+
+# Cryptographic Curves Configuration
+curves:
+  - name: "secp256k1"
+    description: "Bitcoin/Ethereum curve"
+    p: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+    n: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+    a: 0
+    b: 7
+
+  - name: "secp256r1"
+    description: "NIST P-256"
+    p: 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF
+    n: 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+    a: -3
+    b: 0x5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B
+
+  - name: "ed25519"
+    description: "Edwards curve (for cross-curve comparison)"
+    p: 0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed
+    l: 0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed
+    # Note: Ed25519 uses different parameterization
+
+# Known Vulnerable Implementations (for positive controls)
+known_vulnerabilities:
+  - name: "PS3_nonce_reuse"
+    description: "Sony PS3 ECDSA firmware signing bug (2010)"
+    vulnerability_type: "nonce_reuse"
+    pattern:
+      same_r_values: true
+      expected_detection_rate: 1.0
+
+  - name: "Android_SecureRandom"
+    description: "Android SecureRandom bug CVE-2013-4254"
+    vulnerability_type: "biased_rng"
+    pattern:
+      entropy_bits: 32  # Only 2^32 possible nonces
+      range_ratio_max: 0.00001
+      expected_detection_rate: 0.95
+
+  - name: "blockchain_info_weak_rng"
+    description: "blockchain.info weak RNG (2014)"
+    vulnerability_type: "predictable_nonce"
+    pattern:
+      sequential_correlation: true
+      expected_detection_rate: 0.90
+
+  - name: "small_nonce_space"
+    description: "Artificially constrained nonce space"
+    vulnerability_type: "clustering"
+    pattern:
+      nonce_space_reduction: 16  # 1/16th of full space
+      clustering_expected: true
+      expected_detection_rate: 0.95
+
+# Test-Specific Configuration
+test_configs:
+  same_nonce_different_keys:
+    description: "Two different private keys, same nonce, same message"
+    expected_r_values: "identical"
+    expected_s_values: "different"
+    expected_similarity_max: 0.3
+    falsifies: "Claim that same nonce causes geometric similarity"
+
+  pure_random_baseline:
+    description: "Uniformly random (r, s) values from curve order"
+    expected_structure: false
+    expected_similarity_max: 0.25
+    false_positive_rate_max: 0.05
+    falsifies: "Any detected structure is spurious"
+
+  known_vulnerable:
+    description: "Replicate known vulnerability patterns"
+    expected_structure: true
+    expected_similarity_min: 0.7
+    true_positive_rate_min: 0.90
+    falsifies: "Methods are too insensitive to detect real vulnerabilities"
+
+  cross_curve:
+    description: "Compare signatures from different elliptic curves"
+    curves_to_compare: ["secp256k1", "secp256r1"]
+    expected_similarity_max: 0.3
+    falsifies: "Curve-specific artifacts vs universal structure"
+
+  injected_clustering:
+    description: "Artificially clustered signatures in geometric space"
+    cluster_count: 5
+    cluster_tightness: 0.1
+    expected_detection_rate: 0.90
+    falsifies: "Methods lack discriminative power"
+
+# Iterative Refinement Configuration
+iteration:
+  enabled: true
+
+  # Scoring system for techniques
+  scoring:
+    method: "bayesian_update"  # or "simple_ratio"
+    prior_belief: 1.0
+    update_factor: "tpr_over_fpr"  # TPR / max(FPR, 0.01)
+
+  # Pruning criteria
+  pruning:
+    enabled: true
+    score_threshold: 0.5
+    min_iterations_before_pruning: 3
+
+  # Convergence detection
+  convergence:
+    metric: "technique_scores_variance"
+    threshold: 0.05
+    min_iterations: 5
+
+  # New hypothesis generation
+  hypothesis_generation:
+    enabled: false  # Advanced feature for future
+    methods:
+      - "combine_successful_techniques"
+      - "parameter_optimization"
+      - "dimensionality_search"
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./falsification_results/falsification.log"
+  console: true

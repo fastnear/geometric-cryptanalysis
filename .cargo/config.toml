@@ -1,0 +1,7 @@
+[alias]
+ci-check = "fmt --all -- --check"
+lint = "clippy --workspace --all-features --all-targets -- -D warnings"
+test-all = "nextest run --workspace --all-features --no-fail-fast --status-level=all"
+
+[term]
+verbose = false

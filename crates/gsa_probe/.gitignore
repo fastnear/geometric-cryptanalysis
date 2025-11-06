@@ -1,0 +1,22 @@
+# Rust build artifacts
+/target/
+Cargo.lock
+
+# WASM build output (pkg/ is sometimes committed, sometimes not)
+# Uncommenting this will ignore WASM build artifacts:
+# /pkg/
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test outputs
+test_results/
+*.log

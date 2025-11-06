@@ -1,0 +1,50 @@
+# Configuration for SECP256K1 Geometric Analyzer
+# ================================================
+
+# Output Configuration
+output:
+  # Directory for saving analysis results
+  directory: "secp256k1_analysis"
+
+  # DPI for saved visualizations
+  dpi: 150
+
+  # Save JSON security report
+  save_json: true
+
+# Analysis Parameters
+analysis:
+  # Number of bins for uniformity testing
+  uniformity_bins: 20
+
+  # DBSCAN clustering parameters
+  clustering_eps: 0.05
+  clustering_min_samples: 10
+
+  # Maximum sample size for visualizations (for performance)
+  sample_size_visualizations: 2000
+
+# Detection Thresholds
+thresholds:
+  # Alpha level for uniformity tests (lower = stricter)
+  uniformity_alpha: 0.05
+
+  # Minimum entropy ratio for low-bit analysis
+  entropy_ratio_min: 0.95
+
+  # Maximum range ratio for Android bug detection
+  range_ratio_max: 0.01
+
+  # Maximum ratio of signatures with zero high bits
+  high_bits_zero_max: 0.1
+
+  # Maximum ratio of small nonce values
+  small_nonce_max: 0.05
+
+# Console Output
+console:
+  # Show header banner on startup
+  show_header: true
+
+  # Verbose output during analysis
+  verbose: true

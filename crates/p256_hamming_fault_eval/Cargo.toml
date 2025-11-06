@@ -1,0 +1,16 @@
+[package]
+name = "p256_hamming_fault_eval"
+version = "0.1.0"
+edition = "2021"
+description = "P-256 NIST curve fault evaluation and Hamming distance analysis"
+license = "Apache-2.0"
+authors = ["Mike Purvis"]
+repository = "https://github.com/mikepurvis/geometric-cryptanalysis"
+
+[dependencies]
+p256 = { version = "0.13", features = ["arithmetic", "expose-field"] }
+sha2 = "0.10"
+
+[[bin]]
+name = "p256_hamming_fault_eval"
+path = "src/main.rs"

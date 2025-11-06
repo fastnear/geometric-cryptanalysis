@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometric Signature Analysis Framework</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --slate-50:#f8fafc; --slate-200:#e2e8f0; --slate-700:#334155; --slate-900:#0f172a;
+      --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-600:#2563eb; --blue-700:#1d4ed8;
+      --orange-600:#ea580c; --orange-700:#c2410c;
+    }
+    body{font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background:var(--slate-50); color:var(--slate-700);}
+    code,kbd,samp,pre,.font-mono{font-family:"Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .nav-link{padding:.5rem .75rem; border-radius:.375rem; font-size:.875rem; font-weight:600; color:var(--slate-700);}
+    .nav-link:hover{background:#e2e8f0; color:var(--slate-900);}
+    .nav-link-active{padding:.5rem .75rem; border-radius:.375rem; font-size:.875rem; font-weight:600; background:var(--blue-100); color:var(--blue-700);}
+    .humble-card{background:#fff; padding:2rem; border-radius:.75rem; border:1px solid var(--slate-200); box-shadow:0 10px 16px rgba(2,6,23,.04);}
+    .humble-card:hover{transform:translateY(-2px); box-shadow:0 18px 26px rgba(2,6,23,.08); transition:.2s ease;}
+    .section-divider{margin:6rem 0; border-color:var(--slate-200);}
+    .logbook-step{position:relative; padding-left:4rem; padding-bottom:3rem;}
+    .logbook-step:last-child{padding-bottom:0;}
+    .logbook-step::before{content:""; position:absolute; left:1.25rem; top:1.25rem; width:2px; height:100%; background:var(--slate-200);}
+    .logbook-step:last-child::before{height:0;}
+    .logbook-icon{position:absolute; left:0; top:.5rem; height:2.75rem; width:2.75rem; border-radius:9999px; background:var(--blue-600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.125rem; box-shadow:0 0 0 8px #fff;}
+    .std-button{font-weight:700; padding:.75rem 1.25rem; border-radius:.5rem; box-shadow:0 6px 12px rgba(2,6,23,.08); transition:transform .12s ease, box-shadow .12s ease;}
+    .std-button:hover{transform:scale(1.03);}
+    .std-button:focus{outline:2px solid var(--blue-600); outline-offset:2px;}
+    .plot-wrapper{max-width:64rem; margin:0 auto;}
+    .chart-container{position:relative; width:100%; min-height:420px; height:60vh; max-height:700px;}
+    .sub-chart-container{position:relative; width:100%; height:400px; max-height:400px;}
+    .march-chart-container{position:relative; width:100%; height:500px; max-height:500px;}
+  </style>
+</head>
+<body class="antialiased">
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex-shrink-0">
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">Geometric Signature Analysis</h1>
+        </div>
+        <div class="hidden sm:ml-6 sm:flex sm:space-x-3">
+          <a href="#overview" class="nav-link nav-link-active" data-nav="overview">Overview</a>
+          <a href="#falsification" class="nav-link" data-nav="falsification">The "Turing Machine" Test</a>
+          <a href="#logbook" class="nav-link" data-nav="logbook">Analyst's Logbook</a>
+          <a href="#implications" class="nav-link" data-nav="implications">Why This Matters</a>
+        </div>
+        <div class="sm:hidden">
+          <select id="mobile-nav" class="rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+            <option value="overview">Overview</option>
+            <option value="falsification">The "Turing Machine" Test</option>
+            <option value="logbook">Analyst's Logbook</option>
+            <option value="implications">Why This Matters</option>
+          </select>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- OVERVIEW -->
+    <section id="overview" class="space-y-10 scroll-mt-20">
+      <h2 class="text-4xl font-bold tracking-tight text-slate-900">Signatures as Points in Space</h2>
+      <p class="text-lg text-slate-600 max-w-prose">
+        Treat ECDSA signatures as coordinates and look for structure across lenses. Secure systems look like a uniform cloud. Lines, planes, and clusters are signals of bias.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="humble-card space-y-3">
+          <h3 class="text-2xl font-bold text-slate-900">What We Plot</h3>
+          <p>Integers <code class="font-mono bg-slate-100 px-1.5 rounded">r</code>, <code class="font-mono bg-slate-100 px-1.5 rounded">s</code>, chunk projections, WHT spectra, and braid features. No private keys needed.</p>
+          <p>One signature → one point; or one signature → one path. Multi‑scale lenses expose different shapes.</p>
+        </div>
+        <div class="humble-card space-y-3">
+          <h3 class="text-2xl font-bold text-slate-900">Why "weird" = useful</h3>
+          <p>Visual structure means predictability. Classic examples: nonce reuse and related‑nonce RNG faults (Android), egregious reuse (PS3). We'll show both and the falsification that confirms security.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- FALSIFICATION -->
+    <section id="falsification" class="space-y-10 scroll-mt-20">
+      <h2 class="text-4xl font-bold tracking-tight text-slate-900">The "Turing Machine" Test (H₁)</h2>
+      <p class="text-lg text-slate-600 max-w-prose">Same message, different keys: if the message "shape" survived, the two <em>s</em> paths would rhyme. They don't. That lack of signal is the proof of security.</p>
+
+      <div class="humble-card space-y-6">
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-sim-robust" class="std-button bg-blue-600 text-white hover:bg-blue-700">Simulate: Robust</button>
+          <button id="btn-sim-flawed" class="std-button bg-orange-600 text-white hover:bg-orange-700">Simulate: Flawed</button>
+          <button id="btn-load-android" class="std-button bg-blue-100 text-blue-700 hover:bg-blue-200">Load Android dataset</button>
+          <button id="btn-load-ps3" class="std-button bg-blue-100 text-blue-700 hover:bg-blue-200">Load PS3 dataset</button>
+        </div>
+
+        <div class="plot-wrapper">
+          <div id="scatter-3d" class="chart-container">
+            <div id="plot-loader" class="absolute inset-0 flex items-center justify-center bg-slate-100/80 rounded-lg z-10"><p class="text-base font-semibold text-slate-700">Ready</p></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div>
+            <h4 class="text-lg font-bold text-slate-900 mb-2">Plot A: r (Key 1)</h4>
+            <div class="plot-wrapper"><div id="march-r1" class="sub-chart-container"></div></div>
+          </div>
+          <div>
+            <h4 class="text-lg font-bold text-slate-900 mb-2">Plot B: s (Key 1)</h4>
+            <div class="plot-wrapper"><div id="march-s1" class="sub-chart-container"></div></div>
+          </div>
+          <div>
+            <h4 class="text-lg font-bold text-slate-900 mb-2">Plot C: s (Key 2)</h4>
+            <div class="plot-wrapper"><div id="march-s2" class="sub-chart-container"></div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div class="text-xs text-slate-500">Duplicate‑R (nonce reuse)</div>
+            <div id="stat-duplicates" class="mt-1 text-2xl font-mono font-bold text-slate-900">—</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div class="text-xs text-slate-500">Y‑axis variance</div>
+            <div id="stat-yvar" class="mt-1 text-2xl font-mono font-bold text-slate-900">—</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+            <div class="text-xs text-slate-500">SH Leakage (optional)</div>
+            <div id="stat-leak" class="mt-1 text-sm font-mono font-bold text-slate-900">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- LOGBOOK -->
+    <section id="logbook" class="space-y-10 scroll-mt-20">
+      <h2 class="text-4xl font-bold tracking-tight text-slate-900">Analyst's Logbook</h2>
+
+      <!-- Step 1 -->
+      <div class="logbook-step">
+        <div class="logbook-icon">1</div>
+        <h3 class="text-3xl font-bold ml-4">Step 1: The Cluster (nonce reuse)</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4">Two clouds: robust (blue), flawed (orange). A line/plane is the "ghost" of reuse.</p>
+          <div class="plot-wrapper"><div id="granularity-1" class="sub-chart-container"></div></div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="logbook-step">
+        <div class="logbook-icon">2</div>
+        <h3 class="text-3xl font-bold ml-4">Step 2: Lens Dependence</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4">Halves vs bytes: a line in one lens, a tight knot in another.</p>
+          <div class="plot-wrapper"><div id="granularity-2" class="sub-chart-container"></div></div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="logbook-step">
+        <div class="logbook-icon">3</div>
+        <h3 class="text-3xl font-bold ml-4">Step 3: Complex residuals</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4">Top‑down view: residuals <code>(r−μ_r, s−μ_s)</code>. Related nonces smear along <em>r</em>.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="plot-wrapper"><div id="complex-robust" class="sub-chart-container"></div></div>
+            <div class="plot-wrapper"><div id="complex-flawed" class="sub-chart-container"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="logbook-step">
+        <div class="logbook-icon">4</div>
+        <h3 class="text-3xl font-bold ml-4">Step 4: WHT "spectral fingerprint"</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4">Secure ≈ flat. Flawed shows low‑order spikes.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="plot-wrapper"><div id="wht-robust" class="sub-chart-container"></div></div>
+            <div class="plot-wrapper"><div id="wht-flawed" class="sub-chart-container"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: Void Detection -->
+      <div class="logbook-step">
+        <div class="logbook-icon">5</div>
+        <h3 class="text-3xl font-bold ml-4">Step 5: Void Detection (Forbidden Regions)</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4">Robust corpus fills space uniformly. Flawed corpus avoids a spherical "void" – forbidden region indicates structure.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="plot-wrapper"><div id="void-robust" class="sub-chart-container"></div></div>
+            <div class="plot-wrapper"><div id="void-flawed" class="sub-chart-container"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 6: Animated Braid -->
+      <div class="logbook-step">
+        <div class="logbook-icon">6</div>
+        <h3 class="text-3xl font-bold ml-4">Step 6: Braid of Complexity (Animated)</h3>
+        <div class="humble-card mt-6">
+          <div class="flex items-center justify-between mb-4">
+            <p>32 chunks marching through 3D space: position → entropy → GCD. Watch the path complexity.</p>
+            <button id="btn-play-animation" class="std-button bg-blue-600 text-white hover:bg-blue-700">Play Animation</button>
+          </div>
+          <div class="plot-wrapper"><div id="braid-animated" class="march-chart-container"></div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">Arc Length</div>
+              <div id="stat-arc-length" class="mt-1 text-xl font-mono font-bold text-slate-900">—</div>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">Winding (rotations)</div>
+              <div id="stat-winding" class="mt-1 text-xl font-mono font-bold text-slate-900">—</div>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">Curvature Variance</div>
+              <div id="stat-curvature" class="mt-1 text-xl font-mono font-bold text-slate-900">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 7: Sonification -->
+      <div class="logbook-step">
+        <div class="logbook-icon">7</div>
+        <h3 class="text-3xl font-bold ml-4">Step 7: Sonification ("Hear" the Signatures)</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4"><strong>Robust:</strong> Steady 330 Hz tone (pure randomness). <strong>Flawed:</strong> 440 Hz with 5 Hz wobble (structure/predictability).</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button id="btn-play-robust-hum" class="std-button bg-blue-100 text-blue-700 hover:bg-blue-200">Play Robust Hum</button>
+            <button id="btn-play-flawed-hum" class="std-button bg-orange-100 text-orange-700 hover:bg-orange-200">Play Flawed Hum</button>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">Uses Web Audio API. No user gesture required. Volume: 12%.</p>
+        </div>
+      </div>
+
+      <!-- Step 8: LLL Conceptual -->
+      <div class="logbook-step">
+        <div class="logbook-icon">8</div>
+        <h3 class="text-3xl font-bold ml-4">Step 8: LLL Reduction (Conceptual)</h3>
+        <div class="humble-card mt-6">
+          <p class="mb-4">Lattice basis reduction exposes short vectors in flawed corpora. Left: zoomed cluster. Right: basis comparison (robust = orthogonal, flawed = short vector exists).</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="plot-wrapper"><div id="lll-cluster" class="sub-chart-container"></div></div>
+            <div class="plot-wrapper"><div id="lll-vectors" class="sub-chart-container"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- IMPLICATIONS -->
+    <section id="implications" class="space-y-10 scroll-mt-20">
+      <h2 class="text-4xl font-bold tracking-tight text-slate-900">Why this matters</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="humble-card">
+          <h3 class="text-2xl font-bold mb-2">Falsifiable battle‑test</h3>
+          <p>Multi‑lens random‑cloud checks are simple and honest. If we can't separate known‑bad from known‑good, call <strong>no signal</strong> and improve the lens.</p>
+        </div>
+        <div class="humble-card">
+          <h3 class="text-2xl font-bold mb-2">Unknown unknowns</h3>
+          <p>"Void" regions, planes, or harmonics (WHT/SH) are hypothesis generators for new audits.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-8 mt-16 border-t border-slate-200">
+    <p class="text-slate-500">Interactive Framework for Geometric Signature Analysis</p>
+  </footer>
+
+  <!-- Include spherical harmonics module (optional) -->
+  <script src="../../sph_leakage.js"></script>
+
+  <script type="module">
+    import { createSeededRNG, generateRandomBits } from '../lib/seeded-rng.js';
+    import { loadSignatureCSV } from '../lib/csv-parser.js';
+    import {
+      detectDuplicateR,
+      variance,
+      computeResiduals,
+      projectBraid,
+      syntheticWHTSpectrum,
+      projectBraidWithStats,
+      generateVoidCloud,
+      generateLLLBasisConcept
+    } from '../lib/analysis-core.js';
+    import {
+      plot3DScatter,
+      plot2DScatter,
+      plotBar,
+      plotMarch3D,
+      plotAnimatedBraid,
+      plotVoid3D,
+      plotLLLVectors,
+      COLORS
+    } from '../lib/plot-templates.js';
+    import {
+      computeLeakage,
+      formatLeakageShort,
+      isSphLeakageAvailable
+    } from '../lib/sph-integration.js';
+    import {
+      playSignatureHum,
+      isAudioSupported
+    } from '../lib/audio-utils.js';
+
+    /***********************
+     * Utilities & State
+     ***********************/
+    const qs = (sel) => document.querySelector(sel);
+    const qsa = (sel) => Array.from(document.querySelectorAll(sel));
+
+    const state = {
+      seed: 1337,
+      mode: 'robust', // robust | flawed | android | ps3
+      data: { r: [], s: [], rhex: [], shex: [] }
+    };
+
+    /***********************
+     * Navigation
+     ***********************/
+    const navLinks = qsa('.nav-link');
+    const mobileNav = qs('#mobile-nav');
+
+    function setActiveLink(id){
+      if(!id) return;
+      navLinks.forEach(a=>{
+        const navId = a.getAttribute('href').slice(1);
+        a.className = (navId===id) ? 'nav-link-active' : 'nav-link';
+      });
+      if (mobileNav && mobileNav.value !== id) mobileNav.value = id;
+    }
+
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) setActiveLink(e.target.id); });
+    }, { rootMargin:'-50% 0px -50% 0px' });
+
+    qsa('section[id]').forEach(sec=>io.observe(sec));
+    navLinks.forEach(a=>a.addEventListener('click',(e)=>{
+      e.preventDefault();
+      const id = a.getAttribute('href').slice(1);
+      document.getElementById(id).scrollIntoView({behavior:'smooth'});
+      setActiveLink(id);
+    }));
+    if (mobileNav){
+      mobileNav.addEventListener('change', (e)=>{
+        document.getElementById(e.target.value).scrollIntoView({behavior:'smooth'});
+        setActiveLink(e.target.value);
+      });
+    }
+
+    /***********************
+     * Simulations & datasets
+     ***********************/
+    function simulateCorpus(kind='robust', N=200){
+      const rnd = createSeededRNG(state.seed);
+      const r=[], s=[], bytes=[];
+      if (kind==='robust'){
+        for(let i=0;i<N;i++){
+          r.push(rnd()*1e77);
+          s.push(rnd()*1e77);
+          const bits = generateRandomBits(state.seed+i, 256);
+          bytes.push([
+            bits.slice(0,64).reduce((a,b)=>a+b,0),
+            bits.slice(64,128).reduce((a,b)=>a+b,0),
+            bits.slice(128,192).reduce((a,b)=>a+b,0)
+          ]);
+        }
+      } else if (kind==='flawed'){
+        const base = (0.4 + 0.2*rnd()) * 1e77;
+        for(let i=0;i<N;i++){
+          r.push(base + rnd()*1e65);
+          s.push(rnd()*1e77);
+          // Flawed bytes: periodic pattern
+          const bits = Array(256).fill(0).map((_, idx) => idx % 2);
+          bytes.push([
+            bits.slice(0,64).reduce((a,b)=>a+b,0),
+            bits.slice(64,128).reduce((a,b)=>a+b,0),
+            bits.slice(128,192).reduce((a,b)=>a+b,0)
+          ]);
+        }
+      }
+      return {r,s, bytes, rhex:[], shex:[]};
+    }
+
+    function arrayOfTriplesToXYZ(arr) {
+      const x=[], y=[], z=[];
+      arr.forEach(t=>{ x.push(t[0]); y.push(t[1]); z.push(t[2]); });
+      return { x,y,z };
+    }
+
+    async function loadDataset(path){
+      try {
+        const data = await loadSignatureCSV(path);
+        return data;
+      } catch (e) {
+        console.error(`Failed to load dataset: ${path}`, e);
+        alert(`Failed to load dataset: ${e.message}`);
+        return simulateCorpus('robust', 200);
+      }
+    }
+
+    /***********************
+     * Chart rendering
+     ***********************/
+    async function renderAll(){
+      qs('#plot-loader').innerHTML = '<p class="text-base font-semibold text-slate-700">Rendering…</p>';
+
+      // 3D comparison (toy: map into three synthetic dims)
+      const rnd = createSeededRNG(state.seed+101);
+      const map3 = (arr)=>({
+        x:arr.map(v=>Math.log10(1+Math.abs(v))),
+        y:arr.map(()=>rnd()*0.2),
+        z:arr.map(()=>rnd()*10)
+      });
+
+      const rob = (state.mode==='flawed'||state.mode==='ps3'||state.mode==='android') ?
+        simulateCorpus('robust', Math.min(200, state.data.r.length||200)) : state.data;
+      const flawed = state.data;
+
+      const r3 = map3(rob.r);
+      const f3 = map3(flawed.r);
+
+      plot3DScatter('scatter-3d', [
+        {x:r3.x, y:r3.y, z:r3.z, name:'Robust', color:COLORS.robust},
+        {x:f3.x, y:f3.y, z:f3.z, name:(state.mode==='robust'?'Robust':'Flawed/Target'), color:COLORS.flawed}
+      ], '3D Clustering', {x:'log(|r|)', y:'Synthetic Y', z:'Synthetic Z'});
+
+      // March (H₁ falsification) – three marches with independent random bits
+      const bitsA = generateRandomBits(state.seed+201, 256);
+      const bitsB = generateRandomBits(state.seed+202, 256);
+      const bitsC = generateRandomBits(state.seed+203, 256);
+
+      plotMarch3D('march-r1', projectBraid(bitsA), '', {x:[0,31], y:[0,1.1], z:[0,200]});
+      plotMarch3D('march-s1', projectBraid(bitsB), '', {x:[0,31], y:[0,1.1], z:[0,200]});
+      plotMarch3D('march-s2', projectBraid(bitsC), '', {x:[0,31], y:[0,1.1], z:[0,200]});
+
+      // Granularity – halves vs bytes (toy features)
+      const halfs = (bits)=>[bits.slice(0,128).reduce((a,b)=>a+b,0), bits.slice(128).reduce((a,b)=>a+b,0)];
+      const bytesFeat = (bits)=>[
+        bits.slice(0,64).reduce((a,b)=>a+b,0),
+        bits.slice(64,128).reduce((a,b)=>a+b,0),
+        bits.slice(128,192).reduce((a,b)=>a+b,0)
+      ];
+
+      const R = rob.r.slice(0,200);
+      const F = flawed.r.slice(0,200);
+
+      const robH = {
+        x: R.map(()=>halfs(bitsA)[0]),
+        y: R.map(()=>halfs(bitsA)[1]),
+        z: R.map(()=>rnd())
+      };
+      const flwH = {
+        x: F.map(()=>halfs(bitsB)[0]),
+        y: F.map(()=>halfs(bitsB)[1]),
+        z: F.map(()=>0.02+rnd()*0.02)
+      };
+
+      plot3DScatter('granularity-1', [
+        {...robH, name:'Robust', color:COLORS.robust},
+        {...flwH, name:(state.mode==='robust'?'Robust':'Flawed'), color:COLORS.flawed}
+      ], 'Lens 1: Halves', {x:'sum(0-127)', y:'sum(128-255)', z:'Y-Var'});
+
+      const robB = {
+        x: R.map(()=>bytesFeat(bitsA)[0]),
+        y: R.map(()=>bytesFeat(bitsA)[1]),
+        z: R.map(()=>bytesFeat(bitsA)[2])
+      };
+      const flwB = {
+        x: F.map(()=>bytesFeat(bitsC)[0]),
+        y: F.map(()=>bytesFeat(bitsC)[1]),
+        z: F.map(()=>bytesFeat(bitsC)[2])
+      };
+
+      plot3DScatter('granularity-2', [
+        {...robB, name:'Robust', color:COLORS.robust},
+        {...flwB, name:(state.mode==='robust'?'Robust':'Flawed'), color:COLORS.flawed}
+      ], 'Lens 2: Bytes', {x:'sum(0-63)', y:'sum(64-127)', z:'sum(128-191)'});
+
+      // Complex residuals
+      const robRes = computeResiduals(rob);
+      const flwRes = computeResiduals(flawed);
+
+      plot2DScatter('complex-robust', robRes.rResiduals, robRes.sResiduals,
+        'Robust residuals', COLORS.robust, {x:'r residual', y:'s residual'});
+      plot2DScatter('complex-flawed', flwRes.rResiduals, flwRes.sResiduals,
+        (state.mode==='robust'?'Robust':'Flawed')+' residuals', COLORS.flawed, {x:'r residual', y:'s residual'});
+
+      // WHT spectra (demo)
+      const wr = syntheticWHTSpectrum(256, 'robust', state.seed+7);
+      const wf = syntheticWHTSpectrum(256, (state.mode==='robust'?'robust':'flawed'), state.seed+7);
+
+      plotBar('wht-robust', wr.x, wr.y, 'WHT: robust', COLORS.robust, {x:'WHT freq idx', y:'avg energy'});
+      plotBar('wht-flawed', wf.x, wf.y, 'WHT: flawed/target', COLORS.flawed, {x:'WHT freq idx', y:'avg energy'});
+
+      // Void detection
+      const rndVoid = createSeededRNG(state.seed+301);
+      const robustCloud = {x:[], y:[], z:[]};
+      for (let i=0;i<500;i++) { robustCloud.x.push(rndVoid()); robustCloud.y.push(rndVoid()); robustCloud.z.push(rndVoid()); }
+      const flawedCloud = generateVoidCloud(createSeededRNG(state.seed+302), 500, [0.5, 0.5, 0.5], 0.3);
+
+      plotVoid3D('void-robust', robustCloud, 'Robust Corpus (Fills Space)', COLORS.robust);
+      plotVoid3D('void-flawed', flawedCloud, 'Flawed Corpus (Void)', COLORS.flawed, {center:[0.5,0.5,0.5], radius:0.3});
+
+      // LLL conceptual
+      const {robust: robustBasis, flawed: flawedBasis} = generateLLLBasisConcept();
+
+      // For cluster viz, use byte features
+      const robBCluster = arrayOfTriplesToXYZ(rob.bytes || robB);
+      const flwBCluster = arrayOfTriplesToXYZ(flawed.bytes || flwB);
+      plot3DScatter('lll-cluster', [
+        {...robBCluster, name:'Robust', color:COLORS.robust},
+        {...flwBCluster, name:'Flawed (10x zoom)', color:COLORS.flawed}
+      ], 'Anomaly Cluster (Byte Lens)', {x:'sum(0-63)', y:'sum(64-127)', z:'sum(128-191)'});
+
+      plotLLLVectors('lll-vectors', [...robustBasis, ...flawedBasis], 'LLL Basis Comparison',
+        [COLORS.robust, COLORS.robust, COLORS.robust, COLORS.flawed, COLORS.flawed, COLORS.error]);
+
+      // Stats
+      const dupResult = detectDuplicateR(flawed.r);
+      const yvar = variance(flawed.s);
+
+      qs('#stat-duplicates').textContent = dupResult.count.toString();
+      qs('#stat-yvar').textContent = yvar.toExponential(2);
+
+      // Optional spherical-harmonics leakage
+      let leakTxt = '—';
+      if (isSphLeakageAvailable() && flawed.rhex?.length && flawed.shex?.length) {
+        const pairs = flawed.rhex.slice(0,64).map((rhex,i)=>({
+          r: rhex,
+          s: flawed.shex[i] || flawed.shex[0]
+        }));
+
+        const leakResult = computeLeakage(pairs, {Lmax: 6, warp: 'hadamard4', combine: 'concat'});
+        if (leakResult) {
+          leakTxt = formatLeakageShort(leakResult);
+        }
+      }
+      qs('#stat-leak').textContent = leakTxt;
+
+      qs('#plot-loader').innerHTML = '<p class="text-base font-semibold text-slate-700">Done</p>';
+      setTimeout(() => {
+        const loader = qs('#plot-loader');
+        if (loader) loader.style.display = 'none';
+      }, 1000);
+    }
+
+    /***********************
+     * Event handlers
+     ***********************/
+    qs('#btn-sim-robust').addEventListener('click', async ()=>{
+      state.mode='robust';
+      state.data = simulateCorpus('robust', 200);
+      await renderAll();
+    });
+
+    qs('#btn-sim-flawed').addEventListener('click', async ()=>{
+      state.mode='flawed';
+      state.data = simulateCorpus('flawed', 200);
+      await renderAll();
+    });
+
+    qs('#btn-load-android').addEventListener('click', async ()=>{
+      state.mode='android';
+      state.data = await loadDataset('../../detection_test_data/android_signatures.csv');
+      await renderAll();
+    });
+
+    qs('#btn-load-ps3').addEventListener('click', async ()=>{
+      state.mode='ps3';
+      state.data = await loadDataset('../../detection_test_data/ps3_signatures.csv');
+      await renderAll();
+    });
+
+    // Braid animation
+    qs('#btn-play-animation')?.addEventListener('click', async () => {
+      const bits = generateRandomBits(state.seed + 999, 256);
+      const {braid, stats} = projectBraidWithStats(bits);
+
+      // Update stats
+      qs('#stat-arc-length').textContent = stats.arc.toFixed(2);
+      qs('#stat-winding').textContent = stats.winding.toFixed(3);
+      qs('#stat-curvature').textContent = stats.curvVar.toFixed(4);
+
+      // Check for reduced motion
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Animate
+      await plotAnimatedBraid('braid-animated', braid, 'Braid of Complexity', COLORS.robust, !prefersReducedMotion);
+    });
+
+    // Audio sonification
+    qs('#btn-play-robust-hum')?.addEventListener('click', async () => {
+      if (!isAudioSupported()) {
+        alert('Web Audio API not supported in this browser');
+        return;
+      }
+      await playSignatureHum({ flawed: false, duration: 2.0, volume: 0.12 });
+    });
+
+    qs('#btn-play-flawed-hum')?.addEventListener('click', async () => {
+      if (!isAudioSupported()) {
+        alert('Web Audio API not supported in this browser');
+        return;
+      }
+      await playSignatureHum({ flawed: true, duration: 2.0, volume: 0.12 });
+    });
+
+    /***********************
+     * Bootstrap
+     ***********************/
+    setActiveLink('overview');
+    (async ()=>{
+      state.mode='robust';
+      state.data = simulateCorpus('robust', 200);
+      await renderAll();
+
+      // Auto-trigger animation on first load (after a delay)
+      setTimeout(() => {
+        qs('#btn-play-animation')?.click();
+      }, 1500);
+    })();
+  </script>
+</body>
+</html>

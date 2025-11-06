@@ -1,0 +1,34 @@
+{
+  "signatures": [
+    {
+      "r": "0x89abcdef12345678fedcba9876543210abcdef0123456789fedcba9876543210",
+      "s": "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+      "label": 0
+    },
+    {
+      "r": "0xfedcba9876543210abcdef0123456789fedcba9876543210abcdef0123456789",
+      "s": "0xabcdef0123456789fedcba9876543210abcdef0123456789fedcba9876543210",
+      "label": 0
+    },
+    {
+      "r": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "s": "0x9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba",
+      "label": 1
+    },
+    {
+      "r": "0x3210fedcba9876543210fedcba9876543210fedcba9876543210fedcba987654",
+      "s": "0xcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789ab",
+      "label": 1
+    },
+    {
+      "r": "0x456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123",
+      "s": "0x210fedcba9876543210fedcba9876543210fedcba9876543210fedcba987654",
+      "label": 0
+    },
+    {
+      "r": "0x6789abcdef0123456789abcdef0123456789abcdef0123456789abcdef012345",
+      "s": "0x10fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543",
+      "label": 1
+    }
+  ]
+}

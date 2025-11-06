@@ -1,0 +1,29 @@
+[package]
+name = "gsa_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "gsa_probe"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rand = "0.8"
+getrandom = { version = "0.2", features = ["js"] }
+wasm-bindgen = { version = "0.2", optional = true }
+itertools = "0.12"
+
+[features]
+wasm = ["wasm-bindgen"]
+
+[[bin]]
+name = "gsa_probe"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

@@ -1,0 +1,16 @@
+[package]
+name = "hamming_hypercube_navigator"
+version = "0.1.0"
+edition = "2021"
+description = "256-dimensional binary hypercube navigation for ECDSA public-key-only diagnostics"
+license = "Apache-2.0"
+authors = ["Mike Purvis"]
+repository = "https://github.com/mikepurvis/geometric-cryptanalysis"
+
+[dependencies]
+k256 = { version = "0.13", features = ["ecdsa", "arithmetic", "expose-field"] }
+sha2 = "0.10"
+
+[[bin]]
+name = "hamming_hypercube_navigator"
+path = "src/main.rs"

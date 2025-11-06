@@ -1,0 +1,11 @@
+# Test corpus files (large, reproducible)
+*.jsonl
+*.csv
+
+# Rust build artifacts
+/target/
+Cargo.lock
+
+# Analysis results
+results/
+*.json

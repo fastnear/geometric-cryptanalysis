@@ -1,0 +1,156 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Rust
+**/target/
+**/*.rs.bk
+Cargo.lock
+**/*.pdb
+
+# WebAssembly
+**/pkg/
+wasm-pack.log
+
+# JavaScript/Node.js
+node_modules/
+web/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+.parcel-cache
+web/dist/
+web/.vite/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Output directories (generated results)
+outputs/
+visualizations/
+vulnerability_visualizations/
+results/
+iteration_results/
+falsification_results/
+signal_exploration/
+secp256k1_analysis/
+detection_test_data/
+experiments/
+cross_curve_exploration/
+visual_exploration/
+momentum_results/
+gradient_results/
+demo_*/
+
+# Logs
+*.log
+*.out
+
+# Archives
+Archive.zip
+*.tar.gz
+*.zip
+
+# Temporary files
+*.tmp
+.tmp/
+temp/
+*.backup
+*.bak
+*_old
+*~
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Build artifacts
+*.whl
+*.tar
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# JSON results (large files)
+*.results.json
+autonomous_exploration_results.json
+near_valid_signature.json
+
+# Backup files
+*.backup
+CLAUDE.md.backup

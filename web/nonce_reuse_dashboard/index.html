@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECDSA Nonce Reuse Detection Dashboard</title>
+
+  <!-- Plotly.js for interactive charts -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+
+  <!-- Tailwind CSS for styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .chart-container {
+      min-height: 500px;
+      margin-bottom: 2rem;
+    }
+    .sub-chart-container {
+      min-height: 400px;
+      margin-bottom: 2rem;
+    }
+    .case-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .case-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <div class="container mx-auto px-4 py-8 max-w-7xl">
+
+    <!-- Header -->
+    <header class="mb-8">
+      <h1 class="text-4xl font-bold text-gray-800 mb-2">
+        ECDSA Nonce Reuse Detection Dashboard
+      </h1>
+      <p class="text-gray-600 text-lg">
+        Ground-truth visualizations for PS3 (2010) and Android CVE-2013-7372 (2013) vulnerabilities
+      </p>
+      <p class="text-sm text-gray-500 mt-2">
+        <strong>Key invariant:</strong> Vertical columns in s-vs-r scatter indicate duplicate r values (nonce reuse).
+        Secure implementations show a diffuse cloud with no columns.
+      </p>
+    </header>
+
+    <!-- Known Cases Overview -->
+    <section class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">Known Vulnerability Cases</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- PS3 Case -->
+        <div class="case-card bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+          <h3 class="text-xl font-bold text-red-700 mb-2">PlayStation 3 (2010)</h3>
+          <p class="text-sm text-gray-700 mb-3">
+            Sony's firmware signing reused nonce k → duplicate r values across signatures.
+          </p>
+          <div class="text-xs text-gray-600 mb-3">
+            <strong>Expected:</strong> Vertical columns, heavy right tail
+          </div>
+          <div class="text-xs text-blue-600">
+            <strong>Sources:</strong>
+            <a href="https://www.wired.com/2011/01/ps3-hacked/" target="_blank" class="underline">Wired Jan 2011</a>,
+            <a href="https://www.youtube.com/watch?v=LP1t_pzxKyE" target="_blank" class="underline">fail0verflow 27C3</a>
+          </div>
+          <button onclick="loadDataset('ps3')" class="mt-4 w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded">
+            Load PS3 Dataset
+          </button>
+        </div>
+
+        <!-- Android Case -->
+        <div class="case-card bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
+          <h3 class="text-xl font-bold text-orange-700 mb-2">Android (2013)</h3>
+          <p class="text-sm text-gray-700 mb-3">
+            Weak SecureRandom (pre-4.4) produced predictable nonces → some duplicate r values.
+          </p>
+          <div class="text-xs text-gray-600 mb-3">
+            <strong>Expected:</strong> Some duplicate groups, moderate clustering
+          </div>
+          <div class="text-xs text-blue-600">
+            <strong>Sources:</strong>
+            <a href="https://bitcoin.org/en/alert/2013-08-11-android" target="_blank" class="underline">Bitcoin.org Aug 2013</a>,
+            CVE-2013-7372
+          </div>
+          <button onclick="loadDataset('android')" class="mt-4 w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded">
+            Load Android Dataset
+          </button>
+        </div>
+
+        <!-- Secure Baseline -->
+        <div class="case-card bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+          <h3 class="text-xl font-bold text-green-700 mb-2">Secure Baseline</h3>
+          <p class="text-sm text-gray-700 mb-3">
+            Proper 256-bit random nonce generation → all r values unique (no duplicates).
+          </p>
+          <div class="text-xs text-gray-600 mb-3">
+            <strong>Expected:</strong> Diffuse cloud, all groups size=1
+          </div>
+          <div class="text-xs text-blue-600">
+            <strong>Sources:</strong>
+            <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf" target="_blank" class="underline">FIPS 186-5</a>
+          </div>
+          <button onclick="loadDataset('secure')" class="mt-4 w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded">
+            Load Secure Dataset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- File Upload -->
+    <section class="mb-8 bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Load Custom Dataset</h2>
+      <div class="flex items-center gap-4">
+        <input type="file" id="csv-upload" accept=".csv" class="flex-1 text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        <button onclick="loadCustomFile()" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded">
+          Analyze
+        </button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">
+        CSV format: columns named "r" or "r_hex" and "s" or "s_hex" (hexadecimal values, with or without 0x prefix)
+      </p>
+    </section>
+
+    <!-- Analysis Results Summary -->
+    <section id="summary-section" class="mb-8 bg-white rounded-lg shadow-md p-6 hidden">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Analysis Summary</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="text-center">
+          <div class="text-3xl font-bold text-gray-800" id="stat-nrows">-</div>
+          <div class="text-sm text-gray-600">Total Signatures</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold text-gray-800" id="stat-unique">-</div>
+          <div class="text-sm text-gray-600">Unique R Values</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold" id="stat-dups">-</div>
+          <div class="text-sm text-gray-600">Duplicate R Groups</div>
+        </div>
+        <div class="text-center">
+          <div class="text-3xl font-bold" id="stat-maxgroup">-</div>
+          <div class="text-sm text-gray-600">Max Group Size</div>
+        </div>
+      </div>
+      <div id="verdict-box" class="mt-4 p-4 rounded-lg text-center font-semibold text-lg">
+        <!-- Verdict will be inserted here -->
+      </div>
+    </section>
+
+    <!-- Visualization 1: Scatter Plot (s vs r) -->
+    <section class="mb-8 bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">
+        1. Nonce Reuse Detection: s vs r
+      </h2>
+      <p class="text-sm text-gray-600 mb-4">
+        <strong>Key invariant:</strong> Vertical columns indicate duplicate r (same nonce k).
+        PS3 shows obvious columns. Secure baseline shows diffuse cloud.
+      </p>
+      <div id="plot-rs" class="chart-container"></div>
+    </section>
+
+    <!-- Visualization 2: Group Size Histogram -->
+    <section class="mb-8 bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">
+        2. Duplicate R Group Sizes
+      </h2>
+      <p class="text-sm text-gray-600 mb-4">
+        <strong>Expected:</strong> Secure baseline has all groups size=1 (no duplicates).
+        Vulnerable implementations show heavy right tail (groups of 2, 3, ...).
+      </p>
+      <div id="plot-dup-bars" class="sub-chart-container"></div>
+    </section>
+
+    <!-- Visualization 3: Top Duplicate R Table -->
+    <section class="mb-8 bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">
+        3. Top Duplicate R Groups
+      </h2>
+      <p class="text-sm text-gray-600 mb-4">
+        List of r-values appearing in multiple signatures (nonce reuse).
+        Click indices to verify in original dataset.
+      </p>
+      <div id="dup-table" class="text-gray-700">
+        <p class="text-gray-500 italic">Load a dataset to see results...</p>
+      </div>
+    </section>
+
+    <!-- Mathematical Background -->
+    <section class="mb-8 bg-blue-50 rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+      <h2 class="text-xl font-bold text-gray-800 mb-3">Mathematical Background</h2>
+      <div class="text-sm text-gray-700 space-y-2">
+        <p>
+          <strong>ECDSA signature:</strong> (r, s) where r is derived from nonce k, and s = k⁻¹(H(m) + x·r) mod n
+        </p>
+        <p>
+          <strong>If two signatures share the same k:</strong>
+        </p>
+        <ul class="list-disc list-inside ml-4 space-y-1">
+          <li>Same r value (r = x-coordinate of k·G)</li>
+          <li>s₁ = k⁻¹(h₁ + x·r), s₂ = k⁻¹(h₂ + x·r)</li>
+          <li>Attacker can recover k = (h₁ - h₂)/(s₁ - s₂) mod n</li>
+          <li>Then recover private key x = (s₁·k - h₁)/r mod n</li>
+        </ul>
+        <p class="font-semibold text-red-700 mt-3">
+          ⚠ This dashboard is diagnostic only. It does NOT recover private keys.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-sm text-gray-500 mt-12 pb-8">
+      <p>
+        ECDSA Nonce Reuse Detection Dashboard v1.0
+      </p>
+      <p class="mt-2">
+        Ground truth anchored to: fail0verflow 27C3 (PS3), Bitcoin.org Aug 2013 (Android), FIPS 186-5 (Secure)
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Load the visualization module -->
+  <script type="module">
+    import { drawNonceReuseFromCsv } from './nonce_reuse_plots.js';
+
+    // Make functions globally accessible
+    window.drawNonceReuseFromCsv = drawNonceReuseFromCsv;
+
+    // Dataset paths (relative to this HTML file)
+    const DATASETS = {
+      ps3: '../../detection_test_data/ps3_signatures.csv',
+      android: '../../detection_test_data/android_signatures.csv',
+      secure: '../../detection_test_data/secure_signatures.csv'
+    };
+
+    // Load and analyze dataset
+    window.loadDataset = async function(datasetName) {
+      const path = DATASETS[datasetName];
+      if (!path) {
+        alert(`Unknown dataset: ${datasetName}`);
+        return;
+      }
+
+      try {
+        showLoading();
+        const response = await fetch(path);
+        if (!response.ok) {
+          throw new Error(`Failed to load ${path}: ${response.statusText}`);
+        }
+        const csvText = await response.text();
+        analyzeAndDisplay(csvText, datasetName);
+      } catch (error) {
+        hideLoading();
+        alert(`Error loading dataset: ${error.message}\n\nTip: Run with local server (python3 -m http.server 8000)`);
+        console.error(error);
+      }
+    };
+
+    // Load custom CSV file
+    window.loadCustomFile = function() {
+      const fileInput = document.getElementById('csv-upload');
+      const file = fileInput.files[0];
+      if (!file) {
+        alert('Please select a CSV file first');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const csvText = e.target.result;
+        analyzeAndDisplay(csvText, 'custom');
+      };
+      reader.onerror = function() {
+        alert('Error reading file');
+      };
+      reader.readAsText(file);
+    };
+
+    // Analyze CSV and display results
+    function analyzeAndDisplay(csvText, datasetName) {
+      try {
+        showLoading();
+
+        // Draw visualizations and get analysis results
+        const results = drawNonceReuseFromCsv(csvText, {
+          scatter: 'plot-rs',
+          bars: 'plot-dup-bars',
+          table: 'dup-table'
+        });
+
+        // Update summary statistics
+        document.getElementById('stat-nrows').textContent = results.nRows.toLocaleString();
+        document.getElementById('stat-unique').textContent = results.nUniqueR.toLocaleString();
+        document.getElementById('stat-dups').textContent = results.nDupGroups.toLocaleString();
+        document.getElementById('stat-maxgroup').textContent = results.maxGroupSize.toLocaleString();
+
+        // Determine verdict
+        const verdictBox = document.getElementById('verdict-box');
+        if (results.nDupGroups === 0) {
+          verdictBox.className = 'mt-4 p-4 rounded-lg text-center font-semibold text-lg bg-green-100 text-green-800';
+          verdictBox.innerHTML = '✓ PASS: No duplicate r-values detected (secure baseline)';
+        } else if (results.maxGroupSize > 10) {
+          verdictBox.className = 'mt-4 p-4 rounded-lg text-center font-semibold text-lg bg-red-100 text-red-800';
+          verdictBox.innerHTML = `⚠ CRITICAL: ${results.nDupGroups} duplicate r-groups detected (max size: ${results.maxGroupSize})`;
+        } else {
+          verdictBox.className = 'mt-4 p-4 rounded-lg text-center font-semibold text-lg bg-orange-100 text-orange-800';
+          verdictBox.innerHTML = `⚠ WARNING: ${results.nDupGroups} duplicate r-groups detected (max size: ${results.maxGroupSize})`;
+        }
+
+        // Show summary section
+        document.getElementById('summary-section').classList.remove('hidden');
+
+        hideLoading();
+
+        // Scroll to results
+        document.getElementById('summary-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (error) {
+        hideLoading();
+        alert(`Error analyzing dataset: ${error.message}`);
+        console.error(error);
+      }
+    }
+
+    // Loading indicator
+    function showLoading() {
+      const summary = document.getElementById('summary-section');
+      if (summary) {
+        summary.innerHTML = '<div class="text-center py-8"><div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div><p class="mt-4 text-gray-600">Analyzing signatures...</p></div>';
+        summary.classList.remove('hidden');
+      }
+    }
+
+    function hideLoading() {
+      // Summary section will be populated by analyzeAndDisplay
+    }
+
+    // Auto-load PS3 dataset on page load (if available)
+    window.addEventListener('DOMContentLoaded', () => {
+      console.log('ECDSA Nonce Reuse Detection Dashboard loaded');
+      console.log('Click a dataset button to begin analysis');
+    });
+  </script>
+</body>
+</html>

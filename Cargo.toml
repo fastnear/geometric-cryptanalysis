@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/hamming_hypercube_navigator",
+    "crates/sig_geom_safety",
+    "crates/sigviz_core",
+    "crates/p256_hamming_fault_eval",
+    "crates/gsa_probe",
+    "crates/nonce_viz",
+    "crates/xtask",
+    # Backup crates (may not compile)
+    # "crates/factorized_probe_v0_backup",
+    # "crates/message_fingerprint_v1_backup",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Mike Purvis"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true

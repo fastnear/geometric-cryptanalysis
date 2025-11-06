@@ -1,0 +1,69 @@
+name: rust
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install tools (nextest, hack)
+        run: |
+          cargo install cargo-nextest --locked
+          cargo install cargo-hack --locked
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (all targets)
+        run: cargo clippy --workspace --all-features --all-targets -- -D warnings
+
+      - name: Clippy (each-feature smoke)
+        run: cargo hack clippy --workspace --each-feature -- -D warnings
+
+      - name: Tests (nextest)
+        run: cargo nextest run --workspace --all-features --no-fail-fast --status-level=all
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+      - name: Build sigviz_core (WASM)
+        working-directory: crates/sigviz_core
+        run: wasm-pack build --target web --release
+
+      - name: Build sig_geom_safety (WASM)
+        working-directory: crates/sig_geom_safety
+        run: wasm-pack build --target web --release

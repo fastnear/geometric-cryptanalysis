@@ -1,0 +1,61 @@
+# Configuration for Geometric Cryptanalysis Engine
+# ===================================================
+
+# Output Configuration
+output:
+  # Directory for saving visualizations and results
+  directory: "./outputs"
+
+  # Filename for the comprehensive visualization
+  visualization_filename: "geometric_analysis.png"
+
+  # DPI for saved visualizations (higher = better quality, larger file)
+  dpi: 300
+
+# Analysis Parameters
+analysis:
+  # Number of dimensions for hyperspace mapping analysis
+  dimensions: 8
+
+  # Number of signature samples to generate per key
+  signature_sequence_length: 50
+
+  # Statistical confidence level (0.95 = 95% confidence intervals)
+  statistical_confidence: 0.95
+
+  # Correlation threshold for significance determination
+  correlation_threshold: 0.7
+
+# Cryptographic Parameters
+crypto:
+  # Deterministic base nonce for reproducible signature generation
+  # Change this to get different (but reproducible) signature sequences
+  base_nonce: 0x1337BEEF
+
+  # Test message to use for signature generation
+  test_message: "MAGNUM_OPUS_GEOMETRIC_CRYPTANALYSIS_2024"
+
+# Visualization Configuration
+visualization:
+  # Enable/disable visualization generation
+  enabled: true
+
+  # Figure size (width, height) in inches
+  figure_size: [20, 15]
+
+  # Color palette for plots (hex colors)
+  colors:
+    - "#FF6B6B"  # Red
+    - "#4ECDC4"  # Teal
+    - "#45B7D1"  # Blue
+    - "#96CEB4"  # Green
+    - "#FFEAA7"  # Yellow
+    - "#DDA0DD"  # Plum
+
+# Console Output Configuration
+console:
+  # Enable dense/verbose console output
+  dense_output: true
+
+  # Enable header banner on startup
+  show_header: true

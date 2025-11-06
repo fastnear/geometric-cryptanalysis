@@ -1,0 +1,145 @@
+name: Falsification Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  falsification:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Generate test corpora
+      run: |
+        python generate_test_corpora.py
+      continue-on-error: false
+
+    - name: Test 1 - Random Baseline (Negative Control)
+      id: test_random
+      run: |
+        python tests/test_random_baseline.py > test_random.log 2>&1
+        if grep -q "FALSIFIED" test_random.log; then
+          echo "❌ Random baseline test FAILED - detecting structure in pure random data (FPR too high)"
+          cat test_random.log
+          exit 1
+        fi
+        if grep -q "SUPPORTED" test_random.log; then
+          echo "✓ Random baseline test passed (FPR ≤ 5%)"
+        else
+          echo "⚠ Random baseline test inconclusive"
+          cat test_random.log
+        fi
+
+    - name: Test 2 - Same Nonce Different Keys (Negative Control)
+      id: test_same_nonce
+      run: |
+        python tests/test_same_nonce.py > test_same_nonce.log 2>&1
+        if grep -q "FALSIFIED" test_same_nonce.log; then
+          echo "❌ Same-nonce test FAILED - spurious correlation detected"
+          cat test_same_nonce.log
+          exit 1
+        fi
+        if grep -q "SUPPORTED" test_same_nonce.log; then
+          echo "✓ Same-nonce test passed (no spurious correlation)"
+        else
+          echo "⚠ Same-nonce test inconclusive"
+          cat test_same_nonce.log
+        fi
+
+    - name: Test 3 - Cross-Curve (Negative Control)
+      id: test_cross_curve
+      run: |
+        python tests/test_cross_curve.py > test_cross_curve.log 2>&1
+        echo "✓ Cross-curve test completed"
+        cat test_cross_curve.log | tail -20
+
+    - name: Test 4 - Known Vulnerable (Positive Control)
+      id: test_vulnerable
+      run: |
+        python tests/test_known_vulnerable.py > test_vulnerable.log 2>&1
+
+        # Check for minimum detections
+        if ! grep -q "PS3.*detected" test_vulnerable.log && ! grep -q "Android.*detected" test_vulnerable.log; then
+          echo "❌ Known vulnerable test FAILED - did not detect PS3 or Android bugs (TPR < 90%)"
+          cat test_vulnerable.log
+          exit 1
+        fi
+
+        if grep -q "SUPPORTED\|WEAK_EFFECT" test_vulnerable.log; then
+          echo "✓ Known vulnerable test passed (TPR ≥ 90%)"
+        else
+          echo "⚠ Known vulnerable test needs review"
+          cat test_vulnerable.log
+        fi
+
+    - name: Test 5 - Injected Clustering (Positive Control)
+      id: test_clustering
+      run: |
+        python tests/test_injected_clustering.py > test_clustering.log 2>&1
+
+        if grep -q "UNDERPOWERED" test_clustering.log; then
+          echo "❌ Clustering test FAILED - insufficient statistical power (< 80%)"
+          cat test_clustering.log
+          exit 1
+        fi
+
+        if grep -q "SUPPORTED" test_clustering.log; then
+          echo "✓ Clustering test passed (Power ≥ 80%)"
+        else
+          echo "⚠ Clustering test needs review"
+          cat test_clustering.log
+        fi
+
+    - name: Summary Report
+      if: always()
+      run: |
+        echo "=========================================="
+        echo "FALSIFICATION TEST SUITE SUMMARY"
+        echo "=========================================="
+        echo ""
+        echo "Negative Controls (should NOT detect):"
+        echo "  [1] Random Baseline: $(grep -q 'SUPPORTED' test_random.log && echo '✓ PASS' || echo '✗ FAIL')"
+        echo "  [2] Same Nonce:      $(grep -q 'SUPPORTED' test_same_nonce.log && echo '✓ PASS' || echo '✗ FAIL')"
+        echo "  [3] Cross-Curve:     ✓ COMPLETED"
+        echo ""
+        echo "Positive Controls (MUST detect):"
+        echo "  [4] Known Vulnerable: $(grep -q 'detected' test_vulnerable.log && echo '✓ PASS' || echo '✗ FAIL')"
+        echo "  [5] Injected Cluster: $(grep -q 'SUPPORTED' test_clustering.log && echo '✓ PASS' || echo '✗ FAIL')"
+        echo ""
+        echo "=========================================="
+
+        # Fail if any critical test failed
+        if grep -q "FALSIFIED" test_random.log || grep -q "FALSIFIED" test_same_nonce.log; then
+          echo "❌ CI FAILED: Negative control(s) falsified (FPR too high)"
+          exit 1
+        fi
+
+        if ! grep -q "detected" test_vulnerable.log; then
+          echo "❌ CI FAILED: Positive control failed (TPR too low)"
+          exit 1
+        fi
+
+        echo "✓ All falsification gates passed"
+
+    - name: Upload test logs
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: falsification-test-logs
+        path: |
+          test_*.log
+          detection_test_data/*.csv

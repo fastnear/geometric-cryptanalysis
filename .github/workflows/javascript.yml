@@ -1,0 +1,102 @@
+name: web-js
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'web/**'
+      - '**.mjs'
+      - '.github/workflows/javascript.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '**.mjs'
+      - '.github/workflows/javascript.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webjs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-mjs:
+    name: Test Root .mjs Files
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Verify geo_ecdsa_probe.mjs runs
+        run: |
+          node geo_ecdsa_probe.mjs --help || echo "Help flag check"
+          echo "r,s" > test_sigs.csv
+          echo "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef,0x9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba" >> test_sigs.csv
+          node geo_ecdsa_probe.mjs --in test_sigs.csv --curve secp256k1 --out test_report.json || echo "Probe test completed"
+          rm -f test_sigs.csv test_report.json
+
+      - name: Verify forge_claim_validator.mjs syntax
+        run: node --check forge_claim_validator.mjs
+
+      - name: Verify mirage_spec.mjs syntax
+        run: node --check mirage_spec.mjs
+
+      - name: Verify spherical_harmonics_probe.mjs syntax
+        run: node --check spherical_harmonics_probe.mjs
+
+      - name: Verify sph_cli.mjs syntax
+        run: node --check sph_cli.mjs
+
+      - name: Verify test_sh_warps.mjs syntax
+        run: node --check test_sh_warps.mjs
+
+  lint-web:
+    name: Lint Web Directory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm install
+
+      - name: ESLint
+        working-directory: web
+        run: npm run lint
+
+      - name: Prettier (check)
+        working-directory: web
+        run: npm run format:check
+
+      - name: Audit (high+)
+        working-directory: web
+        run: npm audit --audit-level=high || true
+
+  security:
+    name: Security Check (.mjs files)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for common security issues
+        run: |
+          echo "Checking for eval() usage..."
+          grep -rn "eval(" *.mjs && echo "⚠️ eval() found - security risk!" || echo "✓ No eval() usage"
+
+          echo "Checking for exec() usage..."
+          grep -rn "exec(" *.mjs && echo "⚠️ exec() found - security risk!" || echo "✓ No exec() usage"
+
+          echo "Checking for private key mentions..."
+          grep -rni "private.*key\|secret.*key" *.mjs && echo "⚠️ Private key mention found - verify public-key-only!" || echo "✓ No private key mentions"

@@ -1,0 +1,48 @@
+# Advisory DB & vulnerability policy
+[advisories]
+vulnerability = "warn"
+unmaintained = "warn"
+yanked = "warn"
+notice = "warn"
+ignore = []
+
+[advisories.db]
+path = "~/.cargo/advisory-db"
+url = "https://github.com/RustSec/advisory-db"
+
+# License policy: permissive allowlist, warn on unknown/copyleft-strong
+[licenses]
+allow = [
+  "Apache-2.0",
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MPL-2.0",
+  "Zlib",
+  "Unicode-DFS-2016",
+  "OpenSSL"
+]
+deny = [
+  "GPL-3.0",
+  "AGPL-3.0",
+  "LGPL-3.0",
+  "GPL-2.0",
+  "LGPL-2.1"
+]
+copyleft = "warn"
+allow-osi-fsf-free = "neither"
+confidence-threshold = 0.8
+
+# Warn on duplicate versions where possible
+[bans]
+multiple-versions = "warn"
+wildcards = "warn"
+deny = []
+
+# Only crates.io + GitHub are allowed sources
+[sources]
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = ["https://github.com/"]
+unknown-registry = "warn"
+unknown-git = "warn"
