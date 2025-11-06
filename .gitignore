@@ -88,7 +88,6 @@ web/.vite/
 # Output directories (generated results)
 outputs/
 visualizations/
-vulnerability_visualizations/
 results/
 iteration_results/
 falsification_results/
