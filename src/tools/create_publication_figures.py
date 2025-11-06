@@ -36,6 +36,7 @@ SECP256K1_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.gridspec import GridSpec
+from mpl_toolkits.mplot3d import Axes3D
 import seaborn as sns
 from collections import Counter
 from typing import List, Tuple, Dict
@@ -181,8 +182,8 @@ def create_ps3_visualization(signatures: List[Tuple[int, int]],
 
     Shows mathematical proof of 100% detection certainty.
     """
-    fig = plt.figure(figsize=(16, 10))
-    gs = GridSpec(3, 3, figure=fig, hspace=0.35, wspace=0.3)
+    fig = plt.figure(figsize=(16, 13))
+    gs = GridSpec(4, 3, figure=fig, hspace=0.4, wspace=0.3)
 
     # Title with vulnerability details
     fig.suptitle(
@@ -223,7 +224,7 @@ Detection: INSTANT (100% certainty - duplicate r-values are impossible with prop
     ax1.text(0.5, 0.95, textstr, transform=ax1.transAxes, fontsize=9,
             verticalalignment='top', bbox=props, ha='center')
 
-    # Panel 2: Signature scatter plot
+    # Panel 2: 2D Signature scatter plot
     ax2 = fig.add_subplot(gs[1, 0])
     ax2.scatter(r_normalized, s_normalized, c=COLORS['critical'], alpha=0.6, s=20)
     ax2.axvline(r_normalized[0], color='red', linestyle='--', linewidth=2, alpha=0.7)
@@ -234,9 +235,45 @@ Detection: INSTANT (100% certainty - duplicate r-values are impossible with prop
     ax2.set_xlim([0, 1])
     ax2.set_ylim([0, 1])
 
-    # Panel 3: Mathematical explanation
-    ax3 = fig.add_subplot(gs[1, 1:])
-    ax3.axis('off')
+    # Panel 3: 3D Visualization showing point stacking (THE SMOKING GUN in 3D)
+    ax3 = fig.add_subplot(gs[1, 1], projection='3d')
+
+    # Create indices for z-axis (to show all signatures stacked at same r)
+    indices = np.arange(len(signatures))
+
+    # All points have SAME r-value, different s-values, spread across signature indices
+    ax3.scatter(r_normalized, s_normalized, indices,
+               c=COLORS['critical'], alpha=0.7, s=30, edgecolors='black', linewidths=0.5)
+
+    # Draw vertical line through all points to emphasize they share same r
+    ax3.plot([r_normalized[0]]*2, [0, 1], [0, len(signatures)-1],
+            color='red', linestyle='--', linewidth=3, alpha=0.8,
+            label='All signatures on this vertical line')
+
+    ax3.set_xlabel('R (normalized)', fontsize=9)
+    ax3.set_ylabel('S (normalized)', fontsize=9)
+    ax3.set_zlabel('Signature Index', fontsize=9)
+    ax3.set_title('[CRITICAL] All Points Share SAME R-Value\nVertical stacking = Nonce Reuse',
+                 fontweight='bold', fontsize=10)
+    ax3.view_init(elev=20, azim=45)
+    ax3.legend(fontsize=8)
+
+    # Panel 4: Another 3D view from different angle
+    ax4 = fig.add_subplot(gs[1, 2], projection='3d')
+    ax4.scatter(r_normalized, s_normalized, indices,
+               c=COLORS['critical'], alpha=0.7, s=30, edgecolors='black', linewidths=0.5)
+    ax4.plot([r_normalized[0]]*2, [0, 1], [0, len(signatures)-1],
+            color='red', linestyle='--', linewidth=3, alpha=0.8)
+    ax4.set_xlabel('R (normalized)', fontsize=9)
+    ax4.set_ylabel('S (normalized)', fontsize=9)
+    ax4.set_zlabel('Signature Index', fontsize=9)
+    ax4.set_title('3D View (Rotated)\nPerfect vertical alignment',
+                 fontweight='bold', fontsize=10)
+    ax4.view_init(elev=15, azim=135)
+
+    # Panel 5: Mathematical explanation
+    ax5 = fig.add_subplot(gs[2, 1:])
+    ax5.axis('off')
 
     math_text = """MATHEMATICAL PROOF OF 100% DETECTION CERTAINTY
 
@@ -276,13 +313,13 @@ PS3 RESULT:
         r_hex=hex(r_values[0])[:20] + "..."
     )
 
-    ax3.text(0.05, 0.95, math_text, transform=ax3.transAxes, fontsize=9,
+    ax5.text(0.05, 0.95, math_text, transform=ax5.transAxes, fontsize=9,
             verticalalignment='top', fontfamily='monospace',
             bbox=dict(boxstyle='round', facecolor='lightyellow', alpha=0.8))
 
-    # Panel 4: Detection statistics
-    ax4 = fig.add_subplot(gs[2, 0])
-    ax4.axis('off')
+    # Panel 6: Detection statistics
+    ax6 = fig.add_subplot(gs[2, 0])
+    ax6.axis('off')
 
     stats_text = f"""DETECTION STATISTICS
 
@@ -299,14 +336,14 @@ Private Key Status: COMPROMISED
 Recommendation: IMMEDIATE KEY ROTATION
 """
 
-    ax4.text(0.0, 1.0, stats_text, transform=ax4.transAxes, fontsize=10,
+    ax6.text(0.0, 1.0, stats_text, transform=ax6.transAxes, fontsize=10,
             verticalalignment='top', fontfamily='monospace',
             bbox=dict(boxstyle='round', facecolor=COLORS['critical'],
                      alpha=0.3, edgecolor=COLORS['critical'], linewidth=2))
 
-    # Panel 5: Historical context
-    ax5 = fig.add_subplot(gs[2, 1:])
-    ax5.axis('off')
+    # Panel 7: Historical context
+    ax7 = fig.add_subplot(gs[3, :])
+    ax7.axis('off')
 
     context_text = f"""HISTORICAL CONTEXT: PS3 Hack (December 2010)
 
@@ -328,7 +365,7 @@ by identifying duplicate r-values, which are cryptographically impossible
 with proper random nonce generation.
 """
 
-    ax5.text(0.0, 1.0, context_text, transform=ax5.transAxes, fontsize=9,
+    ax7.text(0.0, 1.0, context_text, transform=ax7.transAxes, fontsize=9,
             verticalalignment='top',
             bbox=dict(boxstyle='round', facecolor='lightblue', alpha=0.3))
 
@@ -345,8 +382,8 @@ def create_android_visualization(signatures: List[Tuple[int, int]],
 
     Shows statistical proof of 100% detection certainty.
     """
-    fig = plt.figure(figsize=(16, 10))
-    gs = GridSpec(3, 3, figure=fig, hspace=0.35, wspace=0.3)
+    fig = plt.figure(figsize=(16, 13))
+    gs = GridSpec(4, 3, figure=fig, hspace=0.4, wspace=0.3)
 
     # Title
     fig.suptitle(
@@ -411,6 +448,49 @@ Detection: CERTAIN (probability of this clustering with proper RNG ≈ 0)"""
     ax2.set_xlim([0, 1])
     ax2.set_ylim([0, 1])
 
+    # Panel 2b: 3D Visualization showing clustering
+    ax2b = fig.add_subplot(gs[2, 0], projection='3d')
+
+    # Create indices for z-axis
+    indices = np.arange(len(signatures))
+
+    # Show clustering in 3D space (r, s, index)
+    ax2b.scatter(r_normalized, s_normalized, indices,
+                c=COLORS['vulnerable'], alpha=0.7, s=30, edgecolors='black', linewidths=0.5)
+
+    # Draw vertical planes to show clustering boundaries
+    r_min_norm = min(r_normalized)
+    r_max_norm = max(r_normalized)
+
+    # Highlight the clustered region with vertical planes
+    ax2b.plot([r_min_norm, r_min_norm], [0, 1], [0, len(signatures)-1],
+             color='red', linestyle='--', linewidth=2, alpha=0.7, label='Cluster boundaries')
+    ax2b.plot([r_max_norm, r_max_norm], [0, 1], [0, len(signatures)-1],
+             color='red', linestyle='--', linewidth=2, alpha=0.7)
+
+    ax2b.set_xlabel('R (normalized)', fontsize=9)
+    ax2b.set_ylabel('S (normalized)', fontsize=9)
+    ax2b.set_zlabel('Signature Index', fontsize=9)
+    ax2b.set_title('[CRITICAL] R-values Clustered in Narrow Band\nVertical band = Weak RNG',
+                  fontweight='bold', fontsize=10)
+    ax2b.view_init(elev=20, azim=45)
+    ax2b.legend(fontsize=8)
+
+    # Panel 2c: Another 3D view from different angle
+    ax2c = fig.add_subplot(gs[2, 1], projection='3d')
+    ax2c.scatter(r_normalized, s_normalized, indices,
+                c=COLORS['vulnerable'], alpha=0.7, s=30, edgecolors='black', linewidths=0.5)
+    ax2c.plot([r_min_norm, r_min_norm], [0, 1], [0, len(signatures)-1],
+             color='red', linestyle='--', linewidth=2, alpha=0.7)
+    ax2c.plot([r_max_norm, r_max_norm], [0, 1], [0, len(signatures)-1],
+             color='red', linestyle='--', linewidth=2, alpha=0.7)
+    ax2c.set_xlabel('R (normalized)', fontsize=9)
+    ax2c.set_ylabel('S (normalized)', fontsize=9)
+    ax2c.set_zlabel('Signature Index', fontsize=9)
+    ax2c.set_title('3D View (Rotated)\nTight clustering in R-axis',
+                  fontweight='bold', fontsize=10)
+    ax2c.view_init(elev=15, azim=135)
+
     # Panel 3: Entropy comparison
     ax3 = fig.add_subplot(gs[1, 1])
     categories = ['Expected\n(Secure)', 'Android\n(Vulnerable)']
@@ -460,7 +540,7 @@ Detection: 100% CERTAIN
             bbox=dict(boxstyle='round', facecolor='lightyellow', alpha=0.8))
 
     # Panel 5: Detection method
-    ax5 = fig.add_subplot(gs[2, 0])
+    ax5 = fig.add_subplot(gs[2, 2])
     ax5.axis('off')
 
     detection_text = f"""DETECTION METHOD
@@ -491,7 +571,7 @@ Detection: 100% CERTAIN
             bbox=dict(boxstyle='round', facecolor='lightgreen', alpha=0.3))
 
     # Panel 6: Historical context
-    ax6 = fig.add_subplot(gs[2, 1:])
+    ax6 = fig.add_subplot(gs[3, :])
     ax6.axis('off')
 
     context_text = f"""HISTORICAL CONTEXT: Android Bitcoin Wallet Vulnerability (August 2013)

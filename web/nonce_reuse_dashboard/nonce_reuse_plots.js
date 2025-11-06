@@ -17,6 +17,7 @@
  */
 export function drawNonceReuseFromCsv(csvText, outIds = {
   scatter: 'plot-rs',
+  scatter3d: 'plot-rs-3d',
   bars: 'plot-dup-bars',
   table: 'dup-table'
 }) {
@@ -144,6 +145,76 @@ export function drawNonceReuseFromCsv(csvText, outIds = {
     margin: { l: 60, r: 200, t: 80, b: 60 },
     hovermode: 'closest'
   }, { responsive: true });
+
+  // Plot 1b: 3D Scatter showing vertical stacking (duplicate r = nonce reuse in 3D)
+  if (outIds.scatter3d && document.getElementById(outIds.scatter3d)) {
+    // Create 3D traces
+    const traces3d = [];
+    const indices = data.map((_, i) => i);
+
+    // Multitraces for duplicate groups (vertical columns in 3D)
+    for (const [rHex, arr] of sortedGroups) {
+      if (arr.length === 1) continue;
+
+      traces3d.push({
+        x: arr.map(p => p.rNum),
+        y: arr.map(p => p.sNum),
+        z: arr.map(p => p.idx),
+        mode: 'markers',
+        type: 'scatter3d',
+        name: `r=${short(rHex)} ×${arr.length}`,
+        marker: {
+          size: 5,
+          opacity: 0.8,
+          color: colors[traces3d.length % colors.length]
+        },
+        text: arr.map(p => `Index: ${p.idx}<br>r: ${short(rHex)}<br>s: ${short(p.sHex)}`),
+        hoverinfo: 'text'
+      });
+    }
+
+    // Singletons (unique r values)
+    if (singles.length > 0) {
+      traces3d.push({
+        x: singles.map(p => p.rNum),
+        y: singles.map(p => p.sNum),
+        z: singles.map(p => p.idx),
+        mode: 'markers',
+        type: 'scatter3d',
+        name: `unique r (${singles.length})`,
+        marker: {
+          size: 3,
+          opacity: 0.5,
+          color: 'rgba(150,150,150,0.5)'
+        },
+        text: singles.map(p => `Index: ${p.idx}<br>r: ${short(p.rHex)}<br>s: ${short(p.sHex)}`),
+        hoverinfo: 'text'
+      });
+    }
+
+    Plotly.newPlot(outIds.scatter3d, traces3d, {
+      title: {
+        text: '3D View: Vertical Stacking = Nonce Reuse<br><sub>Points with same r-value stack vertically across signature indices</sub>',
+        font: { size: 16 }
+      },
+      scene: {
+        xaxis: { title: 'r (low 53 bits)', type: 'linear' },
+        yaxis: { title: 's (low 53 bits)', type: 'linear' },
+        zaxis: { title: 'Signature Index', type: 'linear' },
+        camera: {
+          eye: { x: 1.5, y: 1.5, z: 1.3 }
+        }
+      },
+      legend: {
+        orientation: 'v',
+        x: 1.02,
+        y: 1,
+        xanchor: 'left'
+      },
+      margin: { l: 0, r: 200, t: 80, b: 0 },
+      hovermode: 'closest'
+    }, { responsive: true });
+  }
 
   // Plot 2: Histogram of group sizes
   const counts = Array.from(groups.values()).map(arr => arr.length);

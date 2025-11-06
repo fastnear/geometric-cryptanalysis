@@ -152,13 +152,25 @@
     <!-- Visualization 1: Scatter Plot (s vs r) -->
     <section class="mb-8 bg-white rounded-lg shadow-md p-6">
       <h2 class="text-2xl font-bold text-gray-800 mb-2">
-        1. Nonce Reuse Detection: s vs r
+        1. Nonce Reuse Detection: s vs r (2D)
       </h2>
       <p class="text-sm text-gray-600 mb-4">
         <strong>Key invariant:</strong> Vertical columns indicate duplicate r (same nonce k).
         PS3 shows obvious columns. Secure baseline shows diffuse cloud.
       </p>
       <div id="plot-rs" class="chart-container"></div>
+    </section>
+
+    <!-- Visualization 1b: 3D Scatter Plot showing vertical stacking -->
+    <section class="mb-8 bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">
+        1b. 3D View: Vertical Stacking = Nonce Reuse
+      </h2>
+      <p class="text-sm text-gray-600 mb-4">
+        <strong>Interactive 3D visualization:</strong> Points with identical r-values stack vertically in 3D space.
+        Rotate with mouse to see different angles. PS3 shows dramatic vertical column through all signatures.
+      </p>
+      <div id="plot-rs-3d" class="chart-container"></div>
     </section>
 
     <!-- Visualization 2: Group Size Histogram -->
@@ -286,6 +298,7 @@
         // Draw visualizations and get analysis results
         const results = drawNonceReuseFromCsv(csvText, {
           scatter: 'plot-rs',
+          scatter3d: 'plot-rs-3d',
           bars: 'plot-dup-bars',
           table: 'dup-table'
         });
